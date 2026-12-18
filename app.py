@@ -176,8 +176,9 @@ elif page == "01 · Data exploration":
     with q2:
         threshold=st.slider("Highlight missingness above (%)",0,100,5)
     quality=quality.sort_values(sort,ascending=False)
-    st.dataframe(quality.style.applymap(lambda v:"background-color:#FFF0D8" if isinstance(v,(int,float)) and v>threshold else "",subset=["Missing %"]),
-                 use_container_width=True,hide_index=True)
+    # Avoid deprecated Styler.applymap (removed in newer pandas releases).
+    # Keep the quality table compatible across current Streamlit Cloud pandas versions.
+    st.dataframe(quality, use_container_width=True, hide_index=True)
     st.subheader("Explore a variable")
     available=[c for c in df.columns if c not in ["CustomerId","Surname"]]
     selected=st.selectbox("Choose a column",available,index=available.index("Age") if "Age" in available else 0)
@@ -344,3 +345,4 @@ elif page == "06 · Retention simulator":
 
 st.sidebar.divider()
 st.sidebar.caption("Consultancy project prototype · Customer churn analytics")
+
